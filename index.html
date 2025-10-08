@@ -53,6 +53,20 @@
       background: rgba(255, 215, 0, 0.15);
       animation: softPulse 3s var(--pulse-ease) infinite;
     }
+
+    /* Add this CSS block for the watermark */
+    body::before {
+      content: "Power Mech";
+      position: fixed;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      font-size: 7rem; /* Adjust size as needed */
+      color: rgba(0, 0, 0, 0.1); /* Light gray and transparent */
+      z-index: -1; /* Ensure it stays behind all content */
+      pointer-events: none; /* Prevent interaction with the watermark */
+      white-space: nowrap;
+    }
   </style>
 </head>
 <body>
@@ -100,8 +114,8 @@
     <h3>2) Upload Filled Template</h3>
     <input id="inputFile" type="file" accept=".xlsx,.xls" />
     <label style="margin-left:18px;">
-      <input type="checkbox" id="onlySundays" />
-      Only Sundays
+      <input type="checkbox" id="onlySundays" checked />
+      Only Sundays & Week Offs
     </label>
     <button id="downloadCsvBtn" disabled>Download CSV</button>
     <!-- Yellow flashing CSV note (3s) -->
@@ -458,8 +472,11 @@ document.getElementById('inputFile').addEventListener('change', function(evt) {
           }
 
           // Skip non-Sundays only if "Only Sundays" checkbox is checked
-          if (onlySundays && dateObj.getDay() !== 0) {
-            continue;
+          if (onlySundays) {
+            // Allow Sundays (excluding WO) and weekdays (WO only)
+            if ((dateObj.getDay() === 0 && shiftCode === 'WO') || (dateObj.getDay() !== 0 && shiftCode !== 'WO')) {
+              continue;
+            }
           }
 
           const formattedDateCSV = mmddyyyy(dateObj); // MM/DD/YYYY
@@ -564,7 +581,7 @@ document.getElementById('inputFile').addEventListener('change', function(evt) {
 });
 
 document.getElementById('onlySundays').addEventListener('change', function() {
-  // reset the counter when re-preparing
+  // Reset the counter when re-preparing
   skippedGeneral = 0;
 
   const fileInput = document.getElementById('inputFile');
@@ -647,8 +664,11 @@ document.getElementById('onlySundays').addEventListener('change', function() {
           }
 
           // Skip non-Sundays only if "Only Sundays" checkbox is checked
-          if (onlySundays && dateObj.getDay() !== 0) {
-            continue;
+          if (onlySundays) {
+            // Allow Sundays (excluding WO) and weekdays (WO only)
+            if ((dateObj.getDay() === 0 && shiftCode === 'WO') || (dateObj.getDay() !== 0 && shiftCode !== 'WO')) {
+              continue;
+            }
           }
 
           const formattedDateCSV = mmddyyyy(dateObj);
@@ -769,7 +789,3 @@ document.getElementById('downloadCsvBtn').addEventListener('click', async functi
 </script>
 </body>
 </html>
-
-
-
-
